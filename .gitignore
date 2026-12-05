@@ -1,0 +1,12 @@
+# Maven
+target/
+
+# Eclipse
+.metadata/
+.settings/
+*.tmp
+*.bak
+
+# Windows
+Thumbs.db
+Desktop.ini
