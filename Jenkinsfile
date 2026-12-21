@@ -28,6 +28,15 @@ pipeline {
             }
         }
 
+        stage('SonarQube SAST') {
+            steps {
+                echo 'Analyse statique de securite (SAST) avec SonarQube'
+                withSonarQubeEnv('SonarQube') {
+                    sh 'mvn sonar:sonar'
+                }
+            }
+        }
+
         stage('Package') {
             steps {
                 echo 'Generation du fichier JAR'
@@ -38,7 +47,7 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline execute avec succes !'
+            echo 'Pipeline et analyse SonarQube executes avec succes !'
         }
         failure {
             echo 'Echec du pipeline !'
