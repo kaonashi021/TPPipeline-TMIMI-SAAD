@@ -1,42 +1,37 @@
-# TP Jenkins Pipeline — TPPipeline-TMIMI-SAAD
+# TP Pipeline CI/CD & Analyse SAST SonarQube — TPPipeline-TMIMI-SAAD
 
 ## 1. Présentation du projet
 
-Ce projet a été réalisé dans le cadre du TP **Jenkins Pipeline**.
+Ce projet a été réalisé dans le cadre du TP **DevOps : Jenkins Pipeline & Analyse SAST avec SonarQube**.
 
-L'objectif est de mettre en place une chaîne d'intégration continue (CI) permettant d'automatiser les principales étapes du cycle de vie d'un projet Java Maven : récupération du code source, compilation, exécution des tests unitaires et génération du fichier JAR.
+L'objectif est de mettre en place une chaîne d'intégration continue (CI) avec **Docker**, **Jenkins**, **Maven** et **SonarQube** permettant d'automatiser la récupération du code source, la compilation, l'exécution des tests unitaires JUnit 5, l'analyse statique de sécurité (SAST) et la génération du package JAR.
 
-Le projet utilise une application Java simple de calculatrice afin de vérifier le bon fonctionnement du processus d'intégration continue.
+---
 
 ## 2. Technologies utilisées
 
-| Technologie | Utilisation |
+| Technologie | Version / Rôle |
 |---|---|
-| Java 17 | Développement de l'application |
-| Maven | Gestion du projet et automatisation du build |
-| JUnit 5 | Tests unitaires |
-| Jenkins 2.528.2 | Automatisation du pipeline CI |
-| Docker | Exécution de Jenkins dans un conteneur |
-| Git | Gestion des versions |
-| GitHub | Hébergement du code source |
-| Eclipse IDE | Environnement de développement |
+| **Java** | 17 (développement de l'application) |
+| **Maven** | 3.9.11 (build, tests, `sonar-maven-plugin:3.11.0.3922`, packaging) |
+| **JUnit 5** | 5.11.4 (5 tests unitaires dans `CalculatriceTest.java`) |
+| **Jenkins** | 2.528.2 (orchestration du pipeline CI/CD dans Docker) |
+| **SonarQube** | `sonarqube:lts-community` (9.9.8, analyse SAST dans Docker) |
+| **Docker** | Conteneurisation sur le réseau partagé `devops-net` |
+| **Git / GitHub** | Gestion de versions — branche `SonarQubePipeLine-SaadTmimi` |
+
+---
 
 ## 3. Structure du projet
 
 ```text
 TPPipeline-TMIMI-SAAD/
-│
 ├── src/
-│   ├── main/
-│   │   └── java/
-│   │       └── ma/emsi/tppipeline/
-│   │           └── Calculatrice.java
-│   │
-│   └── test/
-│       └── java/
-│           └── ma/emsi/tppipeline/
-│               └── CalculatriceTest.java
-│
+│   ├── main/java/ma/emsi/tppipeline/
+│   │   ├── Calculatrice.java
+│   │   └── VulnerableService.java
+│   └── test/java/ma/emsi/tppipeline/
+│       └── CalculatriceTest.java
 ├── docs/
 │   └── screenshots/
 │       ├── docker_screenshot.png
@@ -44,161 +39,108 @@ TPPipeline-TMIMI-SAAD/
 │       ├── structure_projet.png
 │       ├── pipeline-overview.png
 │       ├── build-success.png
-│       └── console-output.png
-│
-├── .gitignore
+│       ├── console-output.png
+│       └── sonarqube-pipeline-overview.png
 ├── Jenkinsfile
 ├── pom.xml
+├── rapport.pdf
 └── README.md
 ```
 
-## 4. Application développée
+---
 
-L'application contient une classe `Calculatrice` proposant les opérations suivantes :
+## 4. Application Java et vulnérabilités SAST (`VulnerableService.java`)
 
-- Addition
-- Soustraction
-- Multiplication
-- Division
-- Gestion de la division par zéro
+En plus de la classe `Calculatrice.java` (et de ses 5 tests unitaires dans `CalculatriceTest.java`), le projet inclut `VulnerableService.java` contenant volontairement des vulnérabilités classiques destinées à l'analyse SAST :
 
-La classe `CalculatriceTest` contient cinq tests unitaires réalisés avec JUnit 5 afin de vérifier le fonctionnement de ces opérations.
-
-## 5. Configuration du pipeline Jenkins
-
-Le pipeline est défini dans le fichier `Jenkinsfile`, situé à la racine du projet.
-
-Le job Jenkins est configuré avec les paramètres suivants :
-
-- **Nom du job :** TPPipeline-TMIMI-SAAD
-- **Type :** Pipeline
-- **Source :** GitHub
-- **Dépôt Git :** https://github.com/kaonashi021/TPPipeline-TMIMI-SAAD
-- **Branche :** main
-- **Fichier Pipeline :** Jenkinsfile
-- **Version Maven :** 3.9.11
-
-Jenkins récupère automatiquement le fichier `Jenkinsfile` depuis le dépôt GitHub et exécute les différentes étapes définies.
-
-## 6. Étapes du pipeline
-
-Le pipeline comprend quatre étapes principales :
-
-### 6.1 Checkout
-
-Récupération du code source depuis le dépôt GitHub à l'aide de l'étape `checkout scm`.
-
-### 6.2 Build
-
-Compilation du projet avec la commande :
-
-```bash
-mvn clean compile
-```
-
-Cette étape permet de vérifier que le code source peut être compilé correctement.
-
-### 6.3 Test
-
-Exécution des tests unitaires avec :
-
-```bash
-mvn test
-```
-
-Les tests permettent de vérifier les différentes opérations de la calculatrice ainsi que la gestion de la division par zéro.
-
-### 6.4 Package
-
-Génération du fichier JAR avec :
-
-```bash
-mvn package
-```
-
-Le fichier généré est placé dans le dossier `target/`.
-
-## 7. Résultats obtenus
-
-L'exécution du premier build Jenkins (**Build #1**) s'est terminée avec succès.
-
-Les résultats des tests unitaires exécutés dans Eclipse sont les suivants :
-
-| Indicateur | Résultat |
-|---|---:|
-| Nombre total de tests | 5 |
-| Tests réussis | 5 |
-| Échecs | 0 |
-| Erreurs | 0 |
-
-La durée totale du build Jenkins était d'environ **2 minutes et 5 secondes**.
-
-Les étapes Checkout, Build, Test et Package ont toutes été exécutées avec succès.
-
-## 8. Captures d'écran
-
-### 8.1 Environnement Docker
-
-Jenkins est exécuté dans un conteneur Docker.
-
-![Conteneur Jenkins dans Docker](docs/screenshots/docker_screenshot.png)
-
-### 8.2 Projet Java et tests unitaires
-
-Présentation du projet dans Eclipse et résultats des cinq tests JUnit.
-
-![Projet Eclipse et résultats JUnit](docs/screenshots/eclipse_screenshot.png)
-
-### 8.3 Structure du projet
-
-Organisation des fichiers et dossiers du projet.
-
-![Structure du projet](docs/screenshots/structure_projet.png)
-
-### 8.4 Vue globale du pipeline Jenkins
-
-Visualisation des différentes étapes du pipeline et de leur exécution réussie.
-
-![Pipeline Overview](docs/screenshots/pipeline-overview.png)
-
-### 8.5 Résultat du build
-
-Page du premier build Jenkins affichant le statut de réussite.
-
-![Build Jenkins réussi](docs/screenshots/build-success.png)
-
-### 8.6 Console Output
-
-Journal d'exécution du pipeline Jenkins.
-
-![Console Output](docs/screenshots/console-output.png)
-
-## 9. Exécution locale du projet
-
-Pour compiler et tester le projet localement, Maven doit être installé et configuré.
-
-Depuis la racine du projet, exécuter :
-
-```bash
-mvn clean test
-```
-
-Pour générer le fichier JAR :
-
-```bash
-mvn package
-```
-
-## 10. Conclusion
-
-Ce TP a permis de mettre en pratique les principes de l'intégration continue avec Jenkins.
-
-La connexion entre GitHub et Jenkins, la configuration du pipeline dans le fichier `Jenkinsfile`, la compilation Maven, l'exécution des tests JUnit et la génération du fichier JAR ont permis de mettre en place une chaîne d'automatisation fonctionnelle.
-
-Le premier build Jenkins s'est terminé avec succès, confirmant le bon déroulement des différentes étapes du pipeline.
+| Méthode | Catégorie de vulnérabilité / Mauvaise pratique |
+|---|---|
+| Constantes `DB_PASSWORD`, `API_SECRET` | Identifiants et secrets codés en dur (*Hardcoded Credentials*) |
+| `authenticateUser(username, password)` | Injection SQL par concaténation + `e.printStackTrace()` |
+| `renderWelcomePage(out, userName)` | Cross-Site Scripting (XSS) réfléchi sans échappement HTML |
+| `executeUserCommand(directory)` | Injection de commande OS via `Runtime.getRuntime().exec(...)` |
+| `readUserFile(fileName)` | Path Traversal + bloc `catch` vide |
+| `hashPasswordWeak(input)` | Algorithme de hachage cryptographique faible (`MD5`) |
+| `generateResetToken()` | Générateur pseudo-aléatoire prédictible (`java.util.Random`) + variable inutilisée |
 
 ---
 
-**Dépôt GitHub :** https://github.com/kaonashi021/TPPipeline-TMIMI-SAAD
+## 5. Configuration Docker, Jenkins et SonarQube
 
-**Projet réalisé dans le cadre du TP Jenkins Pipeline.**
+### 5.1 Infrastructure Docker
+
+Les deux services s'exécutent dans des conteneurs Docker connectés au réseau bridge `devops-net` :
+
+- **Jenkins** : conteneur `jenkins` exposé sur le port `8080` (`http://localhost:8080`)
+- **SonarQube** : conteneur `sonarqube` (`sonarqube:lts-community`) exposé sur le port `9000` (`http://localhost:9000`)
+
+### 5.2 Configuration SonarQube & Jenkins
+
+- **Projet SonarQube** : clé et nom `TPPipeline-TMIMI-SAAD`
+- **Plugin Jenkins** : `SonarQube Scanner` (`sonar`) installé dans Jenkins
+- **Credential Jenkins** : `sonarqube-token` (*Secret text*) contenant le jeton généré depuis SonarQube
+- **Serveur SonarQube dans Jenkins** : nommé `SonarQube`, pointant vers `http://sonarqube:9000` sur le réseau `devops-net`
+- **Job Jenkins** : `SonarQubePipeLine-SaadTmimi` connecté à la branche `SonarQubePipeLine-SaadTmimi` du dépôt GitHub
+
+### 5.3 Configuration Maven (`pom.xml`)
+
+Le `pom.xml` déclare les propriétés et le plugin SonarQube suivants :
+
+```xml
+<properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <sonar.projectKey>TPPipeline-TMIMI-SAAD</sonar.projectKey>
+    <sonar.projectName>TPPipeline-TMIMI-SAAD</sonar.projectName>
+</properties>
+```
+
+Avec le plugin `org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922`.
+
+---
+
+## 6. Pipeline CI/CD (`Jenkinsfile`)
+
+Le fichier `Jenkinsfile` orchestre 5 étapes principales avec `Maven-3.9.11` et `MAVEN_OPTS = '-Xmx512m'` :
+
+1. **Checkout** : récupération des sources (`checkout scm`)
+2. **Build** : compilation du projet (`mvn clean compile`)
+3. **Test** : exécution des 5 tests unitaires JUnit 5 (`mvn test`)
+4. **SonarQube SAST** : analyse statique de sécurité via `withSonarQubeEnv('SonarQube')` et `mvn sonar:sonar -Dsonar.ws.timeout=300`
+5. **Package** : génération du fichier JAR (`mvn package`)
+
+---
+
+## 7. Résultats et captures d'écran
+
+### 7.1 Environnement Docker
+![Conteneur Jenkins dans Docker](docs/screenshots/docker_screenshot.png)
+
+### 7.2 Projet Java et tests unitaires JUnit 5 (5/5 réussis)
+![Projet Eclipse et résultats JUnit](docs/screenshots/eclipse_screenshot.png)
+
+### 7.3 Structure du projet
+![Structure du projet](docs/screenshots/structure_projet.png)
+
+### 7.4 Pipeline Jenkins — Vue globale & Build
+![Pipeline Overview](docs/screenshots/pipeline-overview.png)
+![Build Jenkins réussi](docs/screenshots/build-success.png)
+![Console Output](docs/screenshots/console-output.png)
+
+### 7.5 Pipeline `SonarQubePipeLine-SaadTmimi`
+![Pipeline SonarQubePipeLine-SaadTmimi](docs/screenshots/sonarqube-pipeline-overview.png)
+
+---
+
+## 8. Exécution locale
+
+```bash
+mvn clean test
+mvn package
+```
+
+---
+
+**Dépôt GitHub :** https://github.com/kaonashi021/TPPipeline-TMIMI-SAAD  
+**Branche :** `SonarQubePipeLine-SaadTmimi`
