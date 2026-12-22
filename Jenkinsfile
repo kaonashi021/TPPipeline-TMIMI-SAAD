@@ -32,7 +32,7 @@ pipeline {
             steps {
                 echo 'Analyse statique de securite (SAST) avec SonarQube'
                 withSonarQubeEnv('SonarQube') {
-                    sh 'mvn sonar:sonar'
+                    sh 'mvn sonar:sonar -Dsonar.ws.timeout=300'
                 }
             }
         }
