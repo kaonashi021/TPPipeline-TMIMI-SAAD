@@ -5,6 +5,10 @@ pipeline {
         maven 'Maven-3.9.11'
     }
 
+    environment {
+        MAVEN_OPTS = '-Xmx512m'
+    }
+
     stages {
 
         stage('Checkout') {
